@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operação de Expedição</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="layout">
+    <div class="hero">
+      <div>
+        <h1>🚚 Operação de Expedição</h1>
+        <p>Libere placas, escolha os destinos das notificações e acompanhe as retiradas sem planilha.</p>
+      </div>
+      <div class="toolbar">
+        <span id="waStatus" class="badge">WhatsApp...</span>
+        <a href="/admin"><button class="ghost">Abrir painel ADM</button></a>
+      </div>
+    </div>
+
+    <div id="notice" class="notice"></div>
+
+    <div class="grid cols-2">
+      <section class="card">
+        <h2>Nova liberação</h2>
+        <p>Esse formulário agora grava histórico completo e permite decidir exatamente quem receberá a mensagem de placa liberada.</p>
+
+        <form id="releaseForm" class="form-grid">
+          <div class="field">
+            <label>Placa *</label>
+            <input name="plate" required placeholder="ABC1234 ou BRA2E19" />
+          </div>
+          <div class="field">
+            <label>Operador</label>
+            <input name="operator_name" placeholder="Nome do operador" />
+          </div>
+          <div class="field">
+            <label>Motorista</label>
+            <input name="driver_name" placeholder="Nome do motorista" />
+          </div>
+          <div class="field">
+            <label>Telefone do motorista</label>
+            <input name="driver_phone" placeholder="5511999999999" />
+          </div>
+          <div class="field">
+            <label>Número da nota</label>
+            <input name="invoice_number" placeholder="NF 12345" />
+          </div>
+          <div class="field">
+            <label>Doca</label>
+            <input name="dock" placeholder="Doca 03" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Carga / descrição</label>
+            <input name="cargo_description" placeholder="Ex: Alimentos refrigerados" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Observações</label>
+            <textarea name="notes" placeholder="Observações operacionais, restrições, recado para o motorista..."></textarea>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Destino da automação após a liberação</label>
+            <div class="checkbox-list">
+              <label class="checkbox-item">
+                <input type="checkbox" name="notify_driver" />
+                <div>
+                  <strong>Enviar para o motorista</strong>
+                  <div class="small">Usa o telefone informado no formulário.</div>
+                </div>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="notify_targets" checked />
+                <div>
+                  <strong>Enviar para destinos cadastrados</strong>
+                  <div class="small">Você escolhe abaixo quais receberão a mensagem.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label>Destinos cadastrados para “placa liberada”</label>
+            <div id="targetList" class="checkbox-list"></div>
+          </div>
+
+          <div class="actions" style="grid-column: 1 / -1;">
+            <button class="success" type="submit">Liberar placa e notificar</button>
+            <button class="ghost" type="button" id="clearFormBtn">Limpar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="grid">
+        <div class="grid cols-2">
+          <div class="card">
+            <div class="kpi" id="kpiPending">0</div>
+            <div class="kpi-label">Placas aguardando retirada</div>
+          </div>
+          <div class="card">
+            <div class="kpi" id="kpiToday">0</div>
+            <div class="kpi-label">Liberações hoje</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Fila operacional</h2>
+          <p>Retire da fila assim que o veículo concluir a retirada.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Placa</th>
+                  <th>Motorista</th>
+                  <th>Doca</th>
+                  <th>Status</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="releaseRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>Modelo de demonstração profissional • operação + histórico + controle inteligente</footer>
+  </div>
+
+  <script src="/index.js"></script>
+</body>
+</html>

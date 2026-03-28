@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel ADM • Expedição</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="layout">
+    <div class="hero">
+      <div>
+        <h1>📊 Painel ADM da Expedição</h1>
+        <p>Controle IA, contatos, histórico de mensagens, destinos da automação e base de conhecimento em um único lugar.</p>
+      </div>
+      <div class="toolbar">
+        <span id="adminWaStatus" class="badge">WhatsApp...</span>
+        <a href="/"><button class="ghost">Voltar para operação</button></a>
+      </div>
+    </div>
+
+    <div id="adminNotice" class="notice"></div>
+
+    <section class="grid cols-4" id="kpiGrid">
+      <div class="card"><div class="kpi" id="admKpiToday">0</div><div class="kpi-label">Liberações hoje</div></div>
+      <div class="card"><div class="kpi" id="admKpiPending">0</div><div class="kpi-label">Aguardando retirada</div></div>
+      <div class="card"><div class="kpi" id="admKpiContacts">0</div><div class="kpi-label">Contatos registrados</div></div>
+      <div class="card"><div class="kpi" id="admKpiUnread">0</div><div class="kpi-label">Conversas com mensagens novas</div></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">Visão geral</button>
+      <button class="tab-btn" data-tab="contacts">Contatos / IA</button>
+      <button class="tab-btn" data-tab="messages">Mensagens</button>
+      <button class="tab-btn" data-tab="knowledge">Ensinar a IA</button>
+      <button class="tab-btn" data-tab="automation">Destinos da automação</button>
+      <button class="tab-btn" data-tab="settings">Configurações</button>
+      <button class="tab-btn" data-tab="audit">Auditoria</button>
+    </div>
+
+    <section id="tab-overview" class="tab-content active grid cols-2">
+      <div class="card">
+        <h2>Últimas liberações</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Placa</th><th>Status</th><th>Motorista</th><th>Doca</th><th>Atualização</th></tr>
+            </thead>
+            <tbody id="recentReleaseRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Resumo da inteligência</h2>
+        <div id="intelligenceSummary" class="small"></div>
+        <div class="actions">
+          <button class="primary" id="refreshAllBtn">Atualizar painel</button>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.08); margin: 20px 0;" />
+        <h3>Teste rápido da IA</h3>
+        <div class="field">
+          <label>Pergunta de teste</label>
+          <textarea id="aiTestInput" placeholder="Ex: A placa BRA2E19 já foi liberada?"></textarea>
+        </div>
+        <div class="actions">
+          <button class="success" id="runAiTestBtn">Testar IA</button>
+        </div>
+        <div id="aiTestResult" class="small"></div>
+      </div>
+    </section>
+
+    <section id="tab-contacts" class="tab-content card">
+      <h2>Contatos e controle fino de resposta</h2>
+      <p>Marque quais números a IA pode atender, quais devem ficar bloqueados e quais exigem atendimento humano.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Contato</th><th>Última interação</th><th>IA liberada</th><th>Bloqueado</th><th>Somente humano</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="contactRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-messages" class="tab-content split">
+      <div class="card">
+        <h2>Histórico por contato</h2>
+        <div class="field">
+          <label>Selecione um contato</label>
+          <select id="messageContactSelect"></select>
+        </div>
+        <div class="actions">
+          <button class="primary" id="loadMessagesBtn">Carregar histórico</button>
+        </div>
+        <div id="messageMeta" class="small"></div>
+        <div id="messageList" class="message-list"></div>
+      </div>
+      <div class="card">
+        <h2>Ações rápidas</h2>
+        <div class="field">
+          <label>Número / ID do WhatsApp</label>
+          <input id="manualPhone" placeholder="5511999999999" />
+        </div>
+        <div class="field">
+          <label>Mensagem manual</label>
+          <textarea id="manualText" placeholder="Mensagem que o painel enviará manualmente"></textarea>
+        </div>
+        <div class="actions">
+          <button class="success" id="manualSendBtn">Enviar mensagem</button>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.08); margin: 20px 0;" />
+        <h3>Simulador de mensagem recebida</h3>
+        <div class="field">
+          <label>Nome</label>
+          <input id="simName" placeholder="Motorista de teste" />
+        </div>
+        <div class="field">
+          <label>Número</label>
+          <input id="simPhone" placeholder="5511999999999" />
+        </div>
+        <div class="field">
+          <label>Texto recebido</label>
+          <textarea id="simText" placeholder="Ex: Minha placa BRA2E19 já foi liberada?"></textarea>
+        </div>
+        <div class="actions">
+          <button class="warning" id="simulateBtn">Simular recebimento</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-knowledge" class="tab-content grid cols-2">
+      <div class="card">
+        <h2>Ensinar a IA</h2>
+        <p>Cadastre conhecimento operacional, tom de voz, respostas padrão e regras complementares.</p>
+        <form id="knowledgeForm" class="form-grid full">
+          <input type="hidden" name="id" />
+          <div class="field">
+            <label>Título</label>
+            <input name="title" required placeholder="Ex: Regra para motorista atrasado" />
+          </div>
+          <div class="field">
+            <label>Categoria</label>
+            <input name="category" placeholder="processo / tom / segurança" />
+          </div>
+          <div class="field">
+            <label>Prioridade</label>
+            <input name="priority" type="number" value="1" />
+          </div>
+          <div class="field">
+            <label>Ativo</label>
+            <select name="active">
+              <option value="true">Sim</option>
+              <option value="false">Não</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Conteúdo</label>
+            <textarea name="content" required placeholder="Explique a regra ou informação que a IA deve usar."></textarea>
+          </div>
+          <div class="actions">
+            <button class="success" type="submit">Salvar conhecimento</button>
+            <button class="ghost" type="button" id="clearKnowledgeBtn">Limpar</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Base atual</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Título</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="knowledgeRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-automation" class="tab-content grid cols-2">
+      <div class="card">
+        <h2>Destinos de “placa liberada”</h2>
+        <p>Cadastre aqui para onde a automação pode mandar as notificações depois do preenchimento do index.</p>
+        <form id="targetForm" class="form-grid full">
+          <input type="hidden" name="id" />
+          <div class="field"><label>Nome</label><input name="name" required placeholder="Ex: Conferente turno A" /></div>
+          <div class="field"><label>Telefone / ID WhatsApp</label><input name="phone" required placeholder="5511999999999" /></div>
+          <div class="field"><label>Descrição</label><input name="description" placeholder="Ex: Recebe alertas de liberação" /></div>
+          <div class="field"><label>Ativo</label><select name="active"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          <div class="field"><label>Recebe liberação</label><select name="receive_release_notifications"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          <div class="actions"><button class="success" type="submit">Salvar destino</button><button class="ghost" type="button" id="clearTargetBtn">Limpar</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Destinos cadastrados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Telefone</th><th>Status</th><th>Recebe</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="targetRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-content grid cols-2">
+      <div class="card">
+        <h2>Configurações globais</h2>
+        <form id="settingsForm" class="form-grid full">
+          <div class="field"><label>Nome da empresa</label><input name="companyName" /></div>
+          <div class="field"><label>Operador padrão</label><input name="defaultOperatorName" /></div>
+          <div class="field"><label>IA habilitada</label><select name="aiEnabled"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          <div class="field"><label>Modo de IA</label><select name="aiMode"><option value="all">Responder todos</option><option value="only_allowed">Responder apenas permitidos</option></select></div>
+          <div class="field"><label>Modelo Gemini</label><input name="aiModel" /></div>
+          <div class="field"><label>Temperatura</label><input name="aiTemperature" type="number" step="0.1" min="0" max="2" /></div>
+          <div class="field"><label>Ignorar grupos</label><select name="ignoreGroups"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          <div class="field"><label>Ignorar newsletters</label><select name="ignoreNewsletters"><option value="true">Sim</option><option value="false">Não</option></select></div>
+          <div class="field"><label>Mensagem de encaminhamento humano</label><textarea name="humanHandoffMessage"></textarea></div>
+          <div class="field"><label>Mensagem fallback</label><textarea name="aiFallbackMessage"></textarea></div>
+          <div class="field"><label>Template da notificação de placa liberada</label><textarea name="releaseMessageTemplate"></textarea></div>
+          <div class="field"><label>Prompt mestre da IA</label><textarea name="aiSystemPrompt"></textarea></div>
+          <div class="actions"><button class="success" type="submit">Salvar configurações</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Status técnico</h2>
+        <div id="settingsTechInfo" class="small"></div>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="tab-content card">
+      <h2>Auditoria</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Quando</th><th>Ação</th><th>Entidade</th><th>Detalhes</th></tr>
+          </thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Projeto demonstrativo com banco local, histórico, IA configurável e automação guiada.</footer>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
